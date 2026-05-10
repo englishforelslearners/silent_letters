@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Silent Letters in English — Interactive Audio Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --ink: #1a1209;
+    --paper: #faf7f2;
+    --cream: #f2ede4;
+    --gold: #c8952a;
+    --gold-light: #f0d080;
+    --rust: #8b3a1f;
+    --sage: #4a6741;
+    --muted: #7a6e61;
+    --border: #ddd5c4;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--ink);
+    color: var(--paper);
+    text-align: center;
+    padding: 64px 24px 56px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 40px,
+      rgba(200,149,42,0.06) 40px,
+      rgba(200,149,42,0.06) 80px
+    );
+  }
+  .hero-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 18px;
+    position: relative;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.4rem, 6vw, 4.2rem);
+    font-weight: 900;
+    line-height: 1.1;
+    position: relative;
+    margin-bottom: 20px;
+  }
+  .hero h1 em {
+    color: var(--gold-light);
+    font-style: italic;
+  }
+  .hero-sub {
+    font-size: 15px;
+    color: rgba(250,247,242,0.65);
+    max-width: 520px;
+    margin: 0 auto 32px;
+    position: relative;
+  }
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    position: relative;
+    flex-wrap: wrap;
+  }
+  .hero-stat span {
+    display: block;
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--gold-light);
+  }
+  .hero-stat small {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(250,247,242,0.5);
+  }
+
+  /* ── CONTROLS ── */
+  .controls {
+    background: var(--cream);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 24px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    min-width: 220px;
+  }
+  .search-box svg { color: var(--muted); flex-shrink: 0; }
+  .search-box input {
+    border: none; outline: none; background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; color: var(--ink); width: 100%;
+  }
+  .search-box input::placeholder { color: var(--muted); }
+
+  .speed-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .speed-box input[type=range] {
+    width: 90px; accent-color: var(--gold);
+  }
+  .speed-val {
+    font-weight: 500; color: var(--gold);
+    font-family: 'Playfair Display', serif;
+    font-size: 15px; min-width: 32px;
+  }
+
+  /* ── PILLS ── */
+  .letter-nav {
+    padding: 16px 24px 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+  .lpill {
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: white;
+    color: var(--ink);
+    transition: all 0.15s;
+  }
+  .lpill:hover { border-color: var(--gold); color: var(--gold); }
+  .lpill.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: white;
+  }
+
+  /* ── MAIN ── */
+  .main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+  }
+  .summary-bar {
+    display: flex; gap: 16px; margin-bottom: 28px; flex-wrap: wrap;
+  }
+  .summary-chip {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .summary-chip strong { color: var(--ink); font-weight: 500; }
+
+  /* ── SECTION ── */
+  .section { margin-bottom: 40px; }
+  .sec-header {
+    display: flex; align-items: flex-start;
+    gap: 14px; margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid var(--border);
+  }
+  .sec-letter {
+    width: 48px; height: 48px;
+    background: var(--ink);
+    color: var(--gold-light);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .sec-info {}
+  .sec-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px; font-weight: 700;
+    color: var(--ink);
+  }
+  .sec-rule { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .sec-count {
+    margin-left: auto;
+    font-family: 'Playfair Display', serif;
+    font-size: 13px;
+    color: var(--gold);
+    white-space: nowrap;
+    padding-top: 4px;
+  }
+
+  /* ── WORD GRID ── */
+  .word-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(188px, 1fr));
+    gap: 8px;
+  }
+  .wcard {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wcard:hover { border-color: var(--gold); }
+  .wcard.playing {
+    border-color: var(--gold);
+    background: #fdf4e0;
+  }
+  .play-ring {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    color: var(--muted);
+    transition: all 0.15s;
+  }
+  .wcard:hover .play-ring, .wcard.playing .play-ring {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: #fdf4e0;
+  }
+  .wcard.playing .play-ring { background: var(--gold); color: white; border-color: var(--gold); }
+  .winfo { min-width: 0; }
+  .wname {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px; font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .wname .si { color: var(--rust); text-decoration: underline dotted 1.5px; }
+  .wphon {
+    font-size: 11px; color: var(--muted);
+    font-family: monospace; margin-top: 1px;
+  }
+  .wnote { font-size: 11px; color: var(--sage); margin-top: 1px; }
+
+  /* ── FOOTER ── */
+  .footer {
+    background: var(--ink);
+    color: rgba(250,247,242,0.5);
+    text-align: center;
+    padding: 32px 24px;
+    font-size: 13px;
+  }
+  .footer strong { color: var(--gold-light); font-weight: 500; }
+  .no-speech {
+    background: #fff3cd; border: 1px solid #f0c040;
+    border-radius: 8px; padding: 10px 16px;
+    font-size: 13px; color: #7a5800;
+    margin-bottom: 20px; display: none;
+  }
+  .empty-msg {
+    padding: 32px; text-align: center;
+    color: var(--muted); font-size: 15px;
+    font-family: 'Playfair Display', serif; font-style: italic;
+  }
+
+  @media (max-width: 520px) {
+    .word-grid { grid-template-columns: 1fr 1fr; }
+    .hero { padding: 40px 16px 36px; }
+    .hero-stats { gap: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <p class="hero-label">Interactive English Language Guide</p>
+  <h1>The Art of <em>Silent</em> Letters</h1>
+  <p class="hero-sub">Hundreds of English words hide letters that are written but never spoken. Click any word to hear it read aloud.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><span id="total-words">—</span><small>Words</small></div>
+    <div class="hero-stat"><span>15</span><small>Silent Letters</small></div>
+    <div class="hero-stat"><span>A–X</span><small>Coverage</small></div>
+  </div>
+</header>
+
+<!-- STICKY CONTROLS -->
+<div class="controls">
+  <div class="search-box">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="search" placeholder="Search words…" autocomplete="off" />
+  </div>
+  <div class="speed-box">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+    Speed
+    <input type="range" id="speed" min="0.5" max="1.5" step="0.1" value="0.85" />
+    <span class="speed-val" id="speed-val">0.9×</span>
+  </div>
+</div>
+
+<!-- LETTER FILTER -->
+<nav class="letter-nav" id="letter-nav" aria-label="Filter by silent letter"></nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+  <div id="no-speech" class="no-speech">⚠️ Speech not supported in this browser. Try Chrome or Edge for audio playback.</div>
+  <div class="summary-bar" id="summary-bar"></div>
+  <div id="output"></div>
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <p><strong>Silent Letters in English</strong> — An interactive reference guide.</p>
+  <p style="margin-top:6px">Click any word card to hear it spoken. Underlined letters are silent.</p>
+</footer>
+
+<script>
+const DATA = {
+  "B":{rule:"Silent after M or before T",words:[
+    ["bomb","bom","silent b"],["comb","kohm","silent b"],["climb","klym","silent b"],
+    ["lamb","lam","silent b"],["limb","lim","silent b"],["thumb","thum","silent b"],
+    ["womb","woom","silent b"],["crumb","krum","silent b"],["dumb","dum","silent b"],
+    ["numb","num","silent b"],["plumb","plum","silent b"],["tomb","toom","silent b"],
+    ["debt","det","silent b"],["doubt","dowt","silent b"],["subtle","suttle","silent b"],
+    ["succumb","suh-KUM","silent b"],["jamb","jam","silent b"],["aplomb","ah-PLOM","silent b"],
+  ]},
+  "C":{rule:"Silent in -sc- and -ck- clusters",words:[
+    ["muscle","mussel","silent c"],["scissors","sizzerz","silent c"],["scene","seen","silent c"],
+    ["scent","sent","silent c"],["science","SY-ence","silent c"],["indict","in-DITE","silent c"],
+    ["yacht","yot","silent ch"],["Connecticut","kuh-NET-ih-cut","silent c"],["acquit","ah-KWIT","silent c"],
+    ["black","blak","silent c in ck"],["knock","nok","silent c in ck"],["duck","duk","silent c in ck"],
+    ["stick","stik","silent c in ck"],["track","trak","silent c in ck"],
+  ]},
+  "D":{rule:"Silent in -dge and some clusters",words:[
+    ["badge","baj","silent d"],["bridge","brij","silent d"],["edge","ej","silent d"],
+    ["fudge","fuj","silent d"],["hedge","hej","silent d"],["judge","juj","silent d"],
+    ["ledge","lej","silent d"],["lodge","loj","silent d"],["nudge","nuj","silent d"],
+    ["ridge","rij","silent d"],["wedge","wej","silent d"],["Wednesday","WENZ-day","silent d"],
+    ["handkerchief","HANK-er-chif","silent d"],["handsome","HAN-sum","silent d"],
+    ["sandwich","SAN-wich","silent d"],["grandfather","GRAN-fah-ther","silent d"],
+  ]},
+  "E":{rule:"Magic E — silent at word end",words:[
+    ["bake","bayk","silent e"],["bike","bike","silent e"],["bone","bone","silent e"],
+    ["cage","kayj","silent e"],["cute","kyoot","silent e"],["dive","dyve","silent e"],
+    ["fame","faym","silent e"],["gate","gayt","silent e"],["home","home","silent e"],
+    ["lake","layk","silent e"],["mine","myne","silent e"],["name","naym","silent e"],
+    ["note","note","silent e"],["race","rayss","silent e"],["smile","smyle","silent e"],
+    ["stone","stone","silent e"],["tune","tyoon","silent e"],["vote","vote","silent e"],
+    ["wave","wayv","silent e"],["wine","wyne","silent e"],["hope","hope","silent e"],
+    ["rope","rope","silent e"],["pine","pyne","silent e"],["side","syde","silent e"],
+    ["code","kode","silent e"],["cute","kyoot","silent e"],["flame","flaym","silent e"],
+  ]},
+  "G":{rule:"Silent before N and in -gh- clusters",words:[
+    ["gnaw","naw","silent g"],["gnome","nome","silent g"],["gnu","noo","silent g"],
+    ["sign","sine","silent g"],["design","deh-ZINE","silent g"],["align","ah-LINE","silent g"],
+    ["campaign","kam-PAIN","silent g"],["foreign","FOR-in","silent g"],["reign","rain","silent g"],
+    ["night","nyte","silent gh"],["light","lyte","silent gh"],["fight","fyte","silent gh"],
+    ["right","ryte","silent gh"],["sight","syte","silent gh"],["might","myte","silent gh"],
+    ["bright","bryte","silent gh"],["daughter","DAW-ter","silent gh"],["taught","tawt","silent gh"],
+    ["caught","kawt","silent gh"],["thought","thawt","silent gh"],["through","throo","silent gh"],
+    ["dough","doe","silent gh"],["high","hi","silent gh"],["sigh","sye","silent gh"],
+    ["weight","wayt","silent gh"],["eight","ayt","silent gh"],["straight","strayt","silent gh"],
+    ["neighbor","NAY-ber","silent gh"],["freight","frayt","silent gh"],["height","hyte","silent gh"],
+  ]},
+  "H":{rule:"Silent at word start and after W",words:[
+    ["heir","air","silent h"],["honest","ON-ist","silent h"],["honour","ON-er","silent h"],
+    ["hour","OW-er","silent h"],["herb","erb","silent h"],["ghost","gost","silent h"],
+    ["rhyme","ryme","silent h"],["rhythm","RITH-um","silent h"],["vehicle","VEE-ih-kul","silent h"],
+    ["exhaust","eg-ZAWST","silent h"],["shepherd","SHEP-erd","silent h"],
+    ["white","wyte","silent wh"],["what","wot","silent wh"],["where","wair","silent wh"],
+    ["when","wen","silent wh"],["which","wich","silent wh"],["whale","wayl","silent wh"],
+    ["wheel","weel","silent wh"],["whisper","WIS-per","silent wh"],
+  ]},
+  "K":{rule:"Silent before N",words:[
+    ["knee","nee","silent k"],["kneel","neel","silent k"],["knew","noo","silent k"],
+    ["knife","nyfe","silent k"],["knight","nyte","silent k"],["knit","nit","silent k"],
+    ["knob","nob","silent k"],["knock","nok","silent k"],["knot","not","silent k"],
+    ["know","no","silent k"],["knowledge","NOL-ij","silent k"],["knuckle","NUK-ul","silent k"],
+    ["knave","nayv","silent k"],["knead","need","silent k"],["knickers","NIK-erz","silent k"],
+  ]},
+  "L":{rule:"Silent before certain consonants",words:[
+    ["calm","kahm","silent l"],["calf","kaf","silent l"],["could","kood","silent l"],
+    ["folk","foke","silent l"],["half","haf","silent l"],["palm","pahm","silent l"],
+    ["psalm","sahm","silent l"],["salmon","SAM-un","silent l"],["should","shood","silent l"],
+    ["stalk","stawk","silent l"],["talk","tawk","silent l"],["walk","wawk","silent l"],
+    ["would","wood","silent l"],["yolk","yoke","silent l"],["balm","bahm","silent l"],
+    ["chalk","chawk","silent l"],["almond","AH-mund","silent l"],["colonel","KER-nel","silent l"],
+    ["behalf","beh-HAF","silent l"],["qualm","kwahm","silent l"],
+  ]},
+  "N":{rule:"Silent after M at word end",words:[
+    ["autumn","AW-tum","silent n"],["column","KOL-um","silent n"],["condemn","kun-DEM","silent n"],
+    ["damn","dam","silent n"],["hymn","him","silent n"],["solemn","SOL-um","silent n"],
+  ]},
+  "P":{rule:"Silent at start of Greek-origin words",words:[
+    ["pneumonia","noo-MON-ya","silent p"],["pneumatic","noo-MAT-ik","silent p"],
+    ["psalm","sahm","silent p"],["psyche","SY-kee","silent p"],
+    ["psychology","sy-KOL-oh-jee","silent p"],["pterodactyl","tair-oh-DAK-til","silent p"],
+    ["receipt","reh-SEET","silent p"],["pseudo","SOO-doe","silent p"],
+    ["psychiatry","sy-KY-ah-tree","silent p"],["psychic","SY-kik","silent p"],
+  ]},
+  "S":{rule:"Silent in certain words",words:[
+    ["aisle","ile","silent s"],["island","EYE-land","silent s"],["isle","ile","silent s"],
+    ["debris","deh-BREE","silent s"],["Illinois","il-ih-NOY","silent s"],
+    ["Arkansas","AR-kan-saw","silent s"],["corps","kor","silent ps"],
+    ["bourgeois","boor-ZHWAH","silent s"],["chassis","SHAS-ee","silent s"],
+  ]},
+  "T":{rule:"Silent in -tch, -sten, -ften, and French loanwords",words:[
+    ["catch","kach","silent t"],["match","mach","silent t"],["watch","woch","silent t"],
+    ["witch","wich","silent t"],["fetch","fech","silent t"],["switch","swich","silent t"],
+    ["castle","KAS-ul","silent t"],["bristle","BRIS-ul","silent t"],["bustle","BUS-ul","silent t"],
+    ["fasten","FAS-en","silent t"],["glisten","GLIS-en","silent t"],["listen","LIS-en","silent t"],
+    ["often","OF-en","silent t"],["rustle","RUS-ul","silent t"],["soften","SOF-en","silent t"],
+    ["thistle","THIS-ul","silent t"],["whistle","WIS-ul","silent t"],["wrestle","RES-ul","silent t"],
+    ["ballet","bal-AY","silent t"],["bouquet","boo-KAY","silent t"],["buffet","boo-FAY","silent t"],
+    ["debut","DAY-byoo","silent t"],["depot","DEE-poe","silent t"],["gourmet","goor-MAY","silent t"],
+    ["ricochet","RIK-oh-shay","silent t"],["hasten","HAYS-en","silent t"],["nestle","NES-ul","silent t"],
+    ["apostle","ah-POS-ul","silent t"],["jostle","JOS-ul","silent t"],
+  ]},
+  "U":{rule:"Silent after G and Q",words:[
+    ["biscuit","BIS-kit","silent u"],["build","bild","silent u"],["built","bilt","silent u"],
+    ["circuit","SER-kit","silent u"],["disguise","dis-GYZE","silent u"],["guide","gyde","silent u"],
+    ["guild","gild","silent u"],["guilt","gilt","silent u"],["guitar","gih-TAR","silent u"],
+    ["plague","playg","silent u"],["league","leeg","silent u"],["tongue","tung","silent u"],
+    ["vague","vayg","silent u"],["quest","kwest","silent u"],["unique","yoo-NEEK","silent u"],
+    ["antique","an-TEEK","silent u"],["technique","tek-NEEK","silent u"],["opaque","oh-PAYK","silent u"],
+  ]},
+  "W":{rule:"Silent before R and in some words",words:[
+    ["wrap","rap","silent w"],["wreck","rek","silent w"],["wrestle","RES-ul","silent w"],
+    ["wring","ring","silent w"],["wrist","rist","silent w"],["write","ryte","silent w"],
+    ["wrong","rong","silent w"],["wrote","rote","silent w"],["wrought","rawt","silent w"],
+    ["answer","AN-ser","silent w"],["sword","sord","silent w"],["two","too","silent w"],
+    ["who","hoo","silent w"],["whole","hole","silent w"],["whose","hooz","silent w"],
+    ["wren","ren","silent w"],["wrinkle","RINK-ul","silent w"],
+  ]},
+  "X":{rule:"Silent in French loanwords",words:[
+    ["faux","foe","silent x"],["roux","roo","silent x"],["bordeaux","bor-DOE","silent x"],
+    ["prix","pree","silent x"],["beaux","boe","silent x"],
+  ]},
+};
+
+let activeLetter = "ALL";
+let searchVal = "";
+let speechRate = 0.85;
+let playingWord = null;
+const synth = window.speechSynthesis;
+
+if (!synth) document.getElementById("no-speech").style.display = "block";
+
+const totalCount = Object.values(DATA).reduce((s,v)=>s+v.words.length,0);
+document.getElementById("total-words").textContent = totalCount;
+
+function silentHighlight(word, note) {
+  const m = note.match(/silent ([a-z]+)/i);
+  if (!m) return word;
+  const sils = m[1].toLowerCase().split("");
+  let out = "", w = word.toLowerCase();
+  for (let i = 0; i < word.length; i++) {
+    out += sils.includes(w[i])
+      ? `<span class="si">${word[i]}</span>`
+      : word[i];
+  }
+  return out;
+}
+
+function speakWord(word, cardEl) {
+  if (!synth) return;
+  synth.cancel();
+  if (playingWord === word) {
+    playingWord = null;
+    document.querySelectorAll(".wcard.playing").forEach(c => c.classList.remove("playing"));
+    return;
+  }
+  document.querySelectorAll(".wcard.playing").forEach(c => c.classList.remove("playing"));
+  playingWord = word;
+  cardEl.classList.add("playing");
+  const utt = new SpeechSynthesisUtterance(word);
+  utt.rate = speechRate;
+  utt.lang = "en-US";
+  utt.onend = () => {
+    cardEl.classList.remove("playing");
+    if (playingWord === word) playingWord = null;
+  };
+  synth.speak(utt);
+}
+
+function render() {
+  const letters = Object.keys(DATA).sort();
+  const nav = document.getElementById("letter-nav");
+  nav.innerHTML = `<span class="lpill ${activeLetter==="ALL"?"active":""}" data-l="ALL">All</span>` +
+    letters.map(l => `<span class="lpill ${activeLetter===l?"active":""}" data-l="${l}">${l}</span>`).join("");
+  nav.querySelectorAll(".lpill").forEach(p => {
+    p.addEventListener("click", () => { activeLetter = p.dataset.l; render(); });
+  });
+
+  const show = activeLetter === "ALL" ? letters : [activeLetter];
+  const q = searchVal.toLowerCase().trim();
+  let totalW = 0, sectionsHtml = "";
+
+  show.forEach(letter => {
+    const {rule, words} = DATA[letter];
+    const filtered = q ? words.filter(w => w[0].toLowerCase().includes(q)) : words;
+    if (!filtered.length) return;
+    totalW += filtered.length;
+
+    sectionsHtml += `<div class="section">
+      <div class="sec-header">
+        <div class="sec-letter">${letter}</div>
+        <div class="sec-info">
+          <div class="sec-title">Silent ${letter}</div>
+          <div class="sec-rule">${rule}</div>
+        </div>
+        <div class="sec-count">${filtered.length} word${filtered.length!==1?"s":""}</div>
+      </div>
+      <div class="word-grid">
+        ${filtered.map(([word, phon, note]) => `
+          <div class="wcard" data-word="${word}" tabindex="0" role="button" aria-label="Hear ${word}">
+            <div class="play-ring">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            </div>
+            <div class="winfo">
+              <div class="wname">${silentHighlight(word, note)}</div>
+              <div class="wphon">/${phon}/</div>
+              <div class="wnote">${note}</div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </div>`;
+  });
+
+  document.getElementById("summary-bar").innerHTML = `
+    <div class="summary-chip"><strong>${totalW}</strong> words shown</div>
+    <div class="summary-chip">Underlined = <strong>silent letter</strong></div>
+    <div class="summary-chip">Click any card to <strong>hear it spoken</strong></div>
+  `;
+
+  document.getElementById("output").innerHTML = sectionsHtml ||
+    `<div class="empty-msg">No words match your search.</div>`;
+
+  document.querySelectorAll(".wcard").forEach(card => {
+    const w = card.dataset.word;
+    card.addEventListener("click", () => speakWord(w, card));
+    card.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); speakWord(w, card); }
+    });
+  });
+}
+
+document.getElementById("search").addEventListener("input", e => {
+  searchVal = e.target.value; render();
+});
+
+const speedEl = document.getElementById("speed");
+const speedValEl = document.getElementById("speed-val");
+speedEl.addEventListener("input", () => {
+  speechRate = parseFloat(speedEl.value);
+  speedValEl.textContent = speechRate.toFixed(1) + "×";
+});
+
+render();
+</script>
+</body>
+</html>
